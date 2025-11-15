@@ -18,9 +18,10 @@ my_task("Painting").
 
 // initial goal to discover artifact
 !start.
+// PW2
 !present.
 
-// Presentation plan
+// Presentation plan PW2
 +!present
    <- for ( my_task(Task) ) {
          .send(giacomo, tell, my_task(Task))

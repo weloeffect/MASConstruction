@@ -10,7 +10,7 @@
 my_price(1500). 
 my_task("SitePreparation").
 
-// Presentation plan
+// Presentation plan Pw2
 +!present
    <- for ( my_task(Task) ) {
          .send(giacomo, tell, my_task(Task))
@@ -23,6 +23,7 @@ my_task("SitePreparation").
 
 // initial goal to discover artifact
 !start.
+// PW2
 !present.
 +currentBid(V)[artifact_id(Art)]        // there is a new value for current bid
     : not i_am_winning(Art) &           // I am not the winner

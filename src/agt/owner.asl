@@ -19,6 +19,37 @@ my_preference("Plumbing",         500).
 my_preference("ElectricalSystem", 500).
 my_preference("Painting",        1200).
 
+// Reputation store (examples; adjust as you wish)
+reputation(companyA, 0.70).
+reputation(companyB, 0.85).
+reputation(companyC, 0.60).
+reputation(companyD, 0.40).
+reputation(companyE, 0.90).
+
+// Giacomo’s preference for what is “good reputation”
+// Either a global threshold:
+good_reputation(0.75).
+// Or per-task thresholds (uncomment/adjust to override globally per task):
+// good_reputation("SitePreparation", 0.80).
+// good_reputation("Floors",          0.70).
+// good_reputation("Walls",           0.70).
+// good_reputation("Roof",            0.75).
+// good_reputation("WindowsDoors",    0.75).
+// good_reputation("Plumbing",        0.65).
+// good_reputation("ElectricalSystem",0.65).
+// good_reputation("Painting",        0.70).
+
+// Eligibility rules (prefer task-specific threshold, fallback to global)
+eligible(Ag,Task) :-
+   reputation(Ag,R) &
+   good_reputation(Task,Min) &
+   R >= Min.
+
+eligible(Ag,Task) :-
+   reputation(Ag,R) &
+   good_reputation(Min) &
+   R >= Min.
+
 // rule for counting the number of tasks based on the observable properties of the auction artifacts
 number_of_tasks(NS) :- .findall( S, task(S), L) & .length(L,NS).
 
@@ -56,12 +87,12 @@ enough_winners :- number_of_tasks(NS) &
    <- .print("Failed to build a house due to: ",Msg," (",E,"). Command: ",Cmd, " on ",Src,":", Line).
 
 
-/* Plans for the contracting phase */
+/* Plans for the contracting phase  PW2 */
 
 +!contract : true
    <- !presentation_phase;
       !wait_for_bids.
-
+// PW2
 +!presentation_phase
    <- .wait(5000);
       !create_auctions_and_notify.
@@ -71,7 +102,8 @@ enough_winners :- number_of_tasks(NS) &
          .concat("auction_for_",Task,ArtName);
          makeArtifact(ArtName, "tools.AuctionArt", [Task, Amount], ArtId);
          focus(ArtId);
-         .findall(Ag, my_task(Task)[source(Ag)], Providers);
+         // Invite only providers with sufficient reputation
+         .findall(Ag, my_task(Task)[source(Ag)] & eligible(Ag,Task), Providers);
          for ( .member(Ag,Providers) ) {
             .send(Ag, tell, auction_to_use(Task,ArtName))
          }

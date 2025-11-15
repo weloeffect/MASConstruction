@@ -12,9 +12,10 @@ my_task("Plumbing").
 
 // initial goal to discover artifact
 !start.
+// PW2
 !present.
 
-// Presentation plane
+// Presentation plane PW2
 +!present
    <- for ( my_task(Task) ) {
          .send(giacomo, tell, my_task(Task))

@@ -15,11 +15,18 @@ my_task("Plumbing").
 // PW2
 !present.
 
-// Presentation plane PW2
+
+// Presentation plan PW2
 +!present
-   <- for ( my_task(Task) ) {
+   <- .wait(500);  // Initial wait for giacomo to start
+      for ( my_task(Task) ) {
          .send(giacomo, tell, my_task(Task))
       }.
+
+// Failure plan: retry with exponential backoff
+-!present[error(receiver_not_found)]
+   <- .wait(1000);  // Wait longer on retry
+      !present.
 
 +auction_to_use(Task,ArtName)
    : my_task(Task)

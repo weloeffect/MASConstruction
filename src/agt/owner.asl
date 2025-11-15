@@ -8,6 +8,11 @@
 // Inclusion of common behaviors for this application
 { include("common.asl") }
 
+// Agent Giacomo, who wants to build a house
+
+// Debug: Print when agent starts
++!start : true
+   <- println("[giacomo] Agent started successfully!").
 /* Initial beliefs and rules */
 
 my_preference("SitePreparation", 2000). // 2000 is the maximum value I can pay for the task
@@ -39,15 +44,10 @@ good_reputation(0.75).
 // good_reputation("ElectricalSystem",0.65).
 // good_reputation("Painting",        0.70).
 
-// Eligibility rules (prefer task-specific threshold, fallback to global)
+// PW3: Eligibility rule: check task-specific threshold first, then global
 eligible(Ag,Task) :-
    reputation(Ag,R) &
-   good_reputation(Task,Min) &
-   R >= Min.
-
-eligible(Ag,Task) :-
-   reputation(Ag,R) &
-   good_reputation(Min) &
+   (good_reputation(Task,Min) | good_reputation(Min)) &
    R >= Min.
 
 // rule for counting the number of tasks based on the observable properties of the auction artifacts
@@ -97,17 +97,45 @@ enough_winners :- number_of_tasks(NS) &
    <- .wait(5000);
       !create_auctions_and_notify.
 
+// +!create_auctions_and_notify
+//    <- for ( my_preference(Task,Amount) ) {
+//          .concat("auction_for_",Task,ArtName);
+//          makeArtifact(ArtName, "tools.AuctionArt", [Task, Amount], ArtId);
+//          focus(ArtId);
+//          // Invite only providers with sufficient reputation
+//          .findall(Ag, my_task(Task)[source(Ag)] & eligible(Ag,Task), Providers);
+//          for ( .member(Ag,Providers) ) {
+//             .send(Ag, tell, auction_to_use(Task,ArtName))
+//          }
+//       }.
 +!create_auctions_and_notify
    <- for ( my_preference(Task,Amount) ) {
          .concat("auction_for_",Task,ArtName);
          makeArtifact(ArtName, "tools.AuctionArt", [Task, Amount], ArtId);
          focus(ArtId);
+         
+         // Debug: Show all agents that can do this task
+         .findall(Ag, my_task(Task)[source(Ag)], AllProviders);
+         println("Task ", Task, " - All providers: ", AllProviders);
+         
+           // Debug: Show reputation of each provider
+         // Debug: Show reputation of each provider
+         for ( .member(Ag, AllProviders) ) {
+            if (reputation(Ag, R)) {
+               println("  ", Ag, " reputation: ", R);
+            }
+         };
+         
          // Invite only providers with sufficient reputation
          .findall(Ag, my_task(Task)[source(Ag)] & eligible(Ag,Task), Providers);
+         println("Task ", Task, " - Eligible providers (reputation >= 0.75): ", Providers);
+         
          for ( .member(Ag,Providers) ) {
+            println("  Inviting ", Ag, " to auction for ", Task);
             .send(Ag, tell, auction_to_use(Task,ArtName))
          }
       }.
+
 
 // Plan for creating all the artifacts for each task
 +!create_auction_artifacts

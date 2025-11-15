@@ -6,13 +6,13 @@ i_am_winning(Art)   // check if I placed the current best bid on auction artifac
 
 /* auxiliary plans for Cartago */
 
-+!start : true
-               <- for ( my_task(Task) ) {
-                      .concat("auction_for_",Task,Result);
-                      // .print("discovering ",Result);
-                      !discover_art(Result);
-                      };
-                  .
+// +!start : true
+//                <- for ( my_task(Task) ) {
+//                       .concat("auction_for_",Task,Result);
+//                       // .print("discovering ",Result);
+//                       !discover_art(Result);
+//                       };
+//                   .
 
 // try to find a particular artifact and then focus on it
 +!discover_art(ToolName)

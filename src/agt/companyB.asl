@@ -22,14 +22,29 @@ my_task("SitePreparation").
    <- .wait(1000);  // Wait longer on retry
       !present.
 
+// +auction_to_use(Task,ArtName)
+//    : my_task(Task)
+//    <- lookupArtifact(ArtName, ArtId);
+//       focus(ArtId).
+
+// aution + task PW3
 +auction_to_use(Task,ArtName)
    : my_task(Task)
    <- lookupArtifact(ArtName, ArtId);
       focus(ArtId).
+// Plan to bid when first observing the task property (initial bid check)
++task(Task)[artifact_id(Art)]
+   : my_task(Task) &
+     not i_am_winning(Art) &
+     my_price(P) &
+     sum_of_my_offers(Sum) &
+     currentBid(V)[artifact_id(Art)] &
+     P < Sum + V
+   <- bid( math.max(V-10, P) )[artifact_id(Art)].
 
 // initial goal to discover artifact
-!start.
-// PW2
+// !start.
+// Presentation PW2
 !present.
 +currentBid(V)[artifact_id(Art)]        // there is a new value for current bid
     : not i_am_winning(Art) &           // I am not the winner

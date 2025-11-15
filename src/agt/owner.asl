@@ -24,16 +24,37 @@ my_preference("Plumbing",         500).
 my_preference("ElectricalSystem", 500).
 my_preference("Painting",        1200).
 
-// Reputation store (examples; adjust as you wish)
+
+//  new reputation store, aution + task PW3
 reputation(companyA, 0.70).
 reputation(companyB, 0.85).
-reputation(companyC, 0.60).
-reputation(companyD, 0.40).
+reputation(companyC, 0.80).
+reputation(companyC1, 0.80).
+reputation(companyC2, 0.80).
+reputation(companyC3, 0.80).
+reputation(companyC4, 0.80).
+reputation(companyC5, 0.80).
+reputation(companyD, 0.85).
+reputation(companyD1, 0.85).
+reputation(companyD2, 0.85).
+reputation(companyD3, 0.85).
+reputation(companyD4, 0.85).
+reputation(companyD5, 0.85).
+reputation(companyD6, 0.85).
+reputation(companyD7, 0.85).
+reputation(companyD8, 0.85).
+reputation(companyD9, 0.85).
+reputation(companyD10, 0.85).
+reputation(companyD11, 0.85).
+reputation(companyD12, 0.85).
+reputation(companyD13, 0.85).
 reputation(companyE, 0.90).
 
 // Giacomo’s preference for what is “good reputation”
 // Either a global threshold:
-good_reputation(0.75).
+
+good_reputation(0.70).
+
 // Or per-task thresholds (uncomment/adjust to override globally per task):
 // good_reputation("SitePreparation", 0.80).
 // good_reputation("Floors",          0.70).
@@ -108,17 +129,45 @@ enough_winners :- number_of_tasks(NS) &
 //             .send(Ag, tell, auction_to_use(Task,ArtName))
 //          }
 //       }.
+// +!create_auctions_and_notify
+//    <- for ( my_preference(Task,Amount) ) {
+//          .concat("auction_for_",Task,ArtName);
+//          makeArtifact(ArtName, "tools.AuctionArt", [Task, Amount], ArtId);
+//          focus(ArtId);
+         
+//           .findall(Ag, my_task(Task)[source(Ag)], AllProviders);
+//          println("Task ", Task, " - All providers:");
+//          for ( .member(Ag, AllProviders) ) {
+//             println("  - ", Ag);
+//          };
+         
+//          // Debug: Show reputation of each provider
+//          for ( .member(Ag, AllProviders) ) {
+//             if (reputation(Ag, R)) {
+//                println("  ", Ag, " reputation: ", R);
+//             }
+//          };
+         
+//          // Invite only providers with sufficient reputation
+//          .findall(Ag, my_task(Task)[source(Ag)] & eligible(Ag,Task), Providers);
+//          println("Task ", Task, " - Eligible providers (reputation >= 0.75):");
+//          for ( .member(Ag, Providers) ) {
+//             println("  - ", Ag);
+//          };
+//       }.
+
 +!create_auctions_and_notify
    <- for ( my_preference(Task,Amount) ) {
          .concat("auction_for_",Task,ArtName);
          makeArtifact(ArtName, "tools.AuctionArt", [Task, Amount], ArtId);
          focus(ArtId);
          
-         // Debug: Show all agents that can do this task
          .findall(Ag, my_task(Task)[source(Ag)], AllProviders);
-         println("Task ", Task, " - All providers: ", AllProviders);
+         println("Task ", Task, " - All providers:");
+         for ( .member(Ag, AllProviders) ) {
+            println("  - ", Ag);
+         };
          
-           // Debug: Show reputation of each provider
          // Debug: Show reputation of each provider
          for ( .member(Ag, AllProviders) ) {
             if (reputation(Ag, R)) {
@@ -128,14 +177,13 @@ enough_winners :- number_of_tasks(NS) &
          
          // Invite only providers with sufficient reputation
          .findall(Ag, my_task(Task)[source(Ag)] & eligible(Ag,Task), Providers);
-         println("Task ", Task, " - Eligible providers (reputation >= 0.75): ", Providers);
-         
-         for ( .member(Ag,Providers) ) {
-            println("  Inviting ", Ag, " to auction for ", Task);
-            .send(Ag, tell, auction_to_use(Task,ArtName))
-         }
+         println("Task ", Task, " - Eligible providers (reputation >= 0.75):");
+         for ( .member(Ag, Providers) ) {
+            println("  - ", Ag);
+            // Send invitation to eligible provider
+            .send(Ag, tell, auction_to_use(Task,ArtName));
+         };
       }.
-
 
 // Plan for creating all the artifacts for each task
 +!create_auction_artifacts

@@ -23,7 +23,7 @@ sum_of_my_offers(S) :-
    S = math.sum(L).
 
 // initial goal to discover artifact
-!start.
+// !start.
 // PW2
 !present.
 
@@ -39,11 +39,25 @@ sum_of_my_offers(S) :-
    <- .wait(1000);  // Wait longer on retry
       !present.
 
+// +auction_to_use(Task,ArtName)
+//    : my_task(Task)
+//    <- lookupArtifact(ArtName, ArtId);
+//       focus(ArtId).
+
+// aution + task PW3
 +auction_to_use(Task,ArtName)
    : my_task(Task)
    <- lookupArtifact(ArtName, ArtId);
       focus(ArtId).
-
+// Plan to bid when first observing the task property (initial bid check)
++task(Task)[artifact_id(Art)]
+   : my_task(Task) &
+     not i_am_winning(Art) &
+     my_price(P) &
+     sum_of_my_offers(Sum) &
+     currentBid(V)[artifact_id(Art)] &
+     P < Sum + V
+   <- bid( math.max(V-10, P) )[artifact_id(Art)].
 /* Plans for Auction phase */
 
 +currentBid(V)[artifact_id(Art)]      // there is a new value for current bid

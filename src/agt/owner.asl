@@ -118,43 +118,7 @@ enough_winners :- number_of_tasks(NS) &
    <- .wait(5000);
       !create_auctions_and_notify.
 
-// +!create_auctions_and_notify
-//    <- for ( my_preference(Task,Amount) ) {
-//          .concat("auction_for_",Task,ArtName);
-//          makeArtifact(ArtName, "tools.AuctionArt", [Task, Amount], ArtId);
-//          focus(ArtId);
-//          // Invite only providers with sufficient reputation
-//          .findall(Ag, my_task(Task)[source(Ag)] & eligible(Ag,Task), Providers);
-//          for ( .member(Ag,Providers) ) {
-//             .send(Ag, tell, auction_to_use(Task,ArtName))
-//          }
-//       }.
-// +!create_auctions_and_notify
-//    <- for ( my_preference(Task,Amount) ) {
-//          .concat("auction_for_",Task,ArtName);
-//          makeArtifact(ArtName, "tools.AuctionArt", [Task, Amount], ArtId);
-//          focus(ArtId);
-         
-//           .findall(Ag, my_task(Task)[source(Ag)], AllProviders);
-//          println("Task ", Task, " - All providers:");
-//          for ( .member(Ag, AllProviders) ) {
-//             println("  - ", Ag);
-//          };
-         
-//          // Debug: Show reputation of each provider
-//          for ( .member(Ag, AllProviders) ) {
-//             if (reputation(Ag, R)) {
-//                println("  ", Ag, " reputation: ", R);
-//             }
-//          };
-         
-//          // Invite only providers with sufficient reputation
-//          .findall(Ag, my_task(Task)[source(Ag)] & eligible(Ag,Task), Providers);
-//          println("Task ", Task, " - Eligible providers (reputation >= 0.75):");
-//          for ( .member(Ag, Providers) ) {
-//             println("  - ", Ag);
-//          };
-//       }.
+
 
 +!create_auctions_and_notify
    <- for ( my_preference(Task,Amount) ) {

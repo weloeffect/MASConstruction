@@ -22,10 +22,7 @@ my_task("SitePreparation").
    <- .wait(1000);  // Wait longer on retry
       !present.
 
-// +auction_to_use(Task,ArtName)
-//    : my_task(Task)
-//    <- lookupArtifact(ArtName, ArtId);
-//       focus(ArtId).
+
 
 // aution + task PW3
 +auction_to_use(Task,ArtName)
